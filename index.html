@@ -149,7 +149,7 @@ document.getElementById("appointmentForm").addEventListener("submit", async func
   button.disabled = false;
 
   if (error) {
-    message.textContent = "Submission failed. Please try again later.";
+    message.textContent = "Error: " + error.message;
   } else {
     message.textContent = "Request received. We will contact you after reviewing availability.";
     this.reset();

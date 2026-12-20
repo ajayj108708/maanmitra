@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -118,9 +119,41 @@ ids.forEach((id,i)=>document.getElementById(id).textContent=content[lang][i]);
 const dateInput=document.getElementById("preferredDate");
 dateInput.min=new Date().toISOString().split("T")[0];
 
-document.getElementById("appointmentForm").addEventListener("submit",function(event){
-event.preventDefault();
-document.getElementById("formMessage").textContent="Thank you. This is a demonstration only. Your information has not been sent or saved.";
+const supabaseClient = window.supabase.createClient(
+  "https://oyewcaqdheigtkokbgpm.supabase.co/rest/v1/",
+  "sb_publishable_6oI2_5JxuC4a_52Jxem1bw_GTKpwPEH"
+);
+
+document.getElementById("appointmentForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("formMessage");
+  const button = this.querySelector('button[type="submit"]');
+
+  button.disabled = true;
+  message.textContent = "Submitting...";
+
+  const appointment = {
+    patient_name: document.getElementById("patientName").value.trim(),
+    phone: document.getElementById("patientPhone").value.trim(),
+    preferred_language: document.getElementById("patientLanguage").value,
+    preferred_date: document.getElementById("preferredDate").value,
+    preferred_time: document.getElementById("preferredTime").value,
+    status: "Pending"
+  };
+
+  const { error } = await supabaseClient
+    .from("appointments")
+    .insert([appointment]);
+
+  button.disabled = false;
+
+  if (error) {
+    message.textContent = "Submission failed. Please try again later.";
+  } else {
+    message.textContent = "Request received. We will contact you after reviewing availability.";
+    this.reset();
+  }
 });
 </script>
 
